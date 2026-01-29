@@ -223,7 +223,8 @@ DESKTOP_CONFIG = {
         "notes": "-"
     },
     "small_molecules": {
-        "compound": "text",
+        # "compound": "text",
+        "small_molecule_name": "text",
         "company": "multiselect",
         "aliases": "text",
         "catalog_id": "text",
@@ -248,8 +249,8 @@ DESKTOP_CONFIG = {
         "sequence": "text",
         "company": "multiselect",
         "catalog_id": "text",
-        "efficiency": "text",
-        "time": "text",
+        # "efficiency": "text",
+        # "time": "text",
         "notes": "-",
         "location": "multiselect",
         "date": "date",
