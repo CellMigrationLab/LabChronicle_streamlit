@@ -158,13 +158,25 @@ DESKTOP_CONFIG = {
     },
     "antibodies": {
         "antibody_name": "text", 
+        "protein_target": "text",
         "antibody_target": "multiselect", 
         "location": "multiselect", 
         "clonality": "multiselect",
         "host_species": "multiselect", 
+        "species_reactivity": "multiselect",
         "catalog_id": "text", 
         "source": "text", 
         "applications": "multiselect",
+        "dilutions.Immunofluorescence": 'text',
+        "dilutions.Western Blot": 'text',
+        "dilutions.IHC": 'text',
+        "dilutions.IP": 'text',
+        "dilutions.Flow Cytometry": 'text',
+        "validation.Immunofluorescence": "boolean",
+        "validation.Western Blot": "boolean",
+        "validation.IHC": "boolean",
+        "validation.IP": "boolean",
+        "validation.Flow Cytometry": "boolean",
         "notes": "-", 
         "website": "-", 
         "status.tube": "multiselect",
@@ -336,12 +348,25 @@ PRETTY_DATABASES = {
 def prettify_col(col: str) -> str:
     manual = {
         "antibody_target": "Antibody Target",
+        "protein_target": "Protein Target",
         "antibody_name": "Antibody Name",
         "host_species": "Host Species",
+        "species_reactivity": "Species Reactivity",
         "catalog_id": "Catalog ID",
         "cell_line_name": "Cell Line Name",
         "derived_from": "Derived From",
         "source_file": "Source YAML File",
+        "applications": "Manufacurer Application",
+        "dilutions.Immunofluorescence": 'Immunofluorescence Dilutions',
+        "dilutions.Western Blot": 'Western Blot Dilutions',
+        "dilutions.IHC": 'IHC Dilutions',
+        "dilutions.IP": 'IP Dilutions',
+        "dilutions.Flow Cytometry": 'Flow Cytometry Dilutions',
+        "validation.Immunofluorescence": "Immunofluorescence Validated",
+        "validation.Western Blot": "Western Blot Validated",
+        "validation.IHC": "IHC Validated",
+        "validation.IP": "IP Validated",
+        "validation.Flow Cytometry": "Flow Cytometry Validated",
         "selection_marker": "Selection Marker",
         "amplification_host": "Amplification Host",
         "sequencing_validation": "Sequencing Validated",
@@ -920,8 +945,12 @@ else:
         if ds == "cell_lines":
             df = df.drop_duplicates(subset=["cell_line_name"])
 
+        # Clean the configuration keys to the actual columns present in the dataframe
+        dataframe_columns = set(df.columns)
+        relevant_columns = [col for col in cfg[ds].keys() if col in dataframe_columns]
+
         # Only take relevant columns
-        temp_df = df[cfg[ds].keys()].copy()
+        temp_df = df[relevant_columns].copy()
 
         # Load the filtering options and create the sidebar widget for filtering
         ignore_columns = [e for e in IGNORE_FILTER_COLUMNS.get(ds, []) if e in cfg.get(ds, {}).keys()]
@@ -942,7 +971,7 @@ else:
                                                              prettify_function=prettify_col)
 
         # Filter the dataframe
-        filtered_df = streamlit_pandas.filter_df(df[cfg[ds].keys()].copy(), 
+        filtered_df = streamlit_pandas.filter_df(df[relevant_columns].copy(), 
                                                  all_widgets)
         pretty_cols_mapping = {col: prettify_col(col) for col in filtered_df.columns}
 

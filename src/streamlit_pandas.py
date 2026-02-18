@@ -31,6 +31,30 @@ def date_widget(df, column, ss_name, prettify_function=None):
                                min_date, max_date, (min_date, max_date), key=ss_name)
         all_widgets.append((ss_name, "date", column))
 
+def date_widget(df, column, ss_name, prettify_function=None):
+    # Convert once; None/invalid -> NaT
+    s = pd.to_datetime(df[column], errors="coerce")
+
+    # Keep only valid datetimes
+    s = s.dropna()
+    if s.empty:
+        min_date = datetime.today().date()
+        max_date = datetime.today().date()
+    else:
+        min_date = s.min().date()
+        max_date = s.max().date()
+
+    # Ensure that min and max are not the same (only one unique date)
+    if min_date != max_date:
+        temp_input = st.slider(
+            f"{prettify_function(column) if prettify_function else column.title()}",
+            min_date,
+            max_date,
+            (min_date, max_date),
+            key=ss_name
+        )
+        all_widgets.append((ss_name, "date", column))
+
 def number_widget(df, column, ss_name, prettify_function=None):
     df = df[df[column].notna()]
     max = float(df[column].max())
