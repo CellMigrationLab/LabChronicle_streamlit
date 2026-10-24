@@ -416,21 +416,44 @@ def pretty_val(v: Any) -> Any:
 
 # ─── Location related functions ─────────────────────────────────────────────────────
 
-def load_boxes(boxes_file: Path) -> Dict[str, Any]:
-    """Load boxes YAML file into a dictionary."""
-    if not boxes_file.exists():
-        return {}
-    boxes_data = yaml.safe_load(boxes_file.read_text()) or {}
+def load_boxes(boxes_folder: Path) -> Dict[str, str]:
+    """Map every Box_ID in the boxes folder to its human-readable Box_name.
 
-    assert "boxes" in boxes_data, "Invalid boxes.yaml format: missing 'boxes' key."
+    LabChronicle writes boxes either as a list of box dictionaries or as a
+    mapping keyed by Box_ID; both shapes are supported.
+    """
+    if not boxes_folder.is_dir():
+        return {}
 
     processed_boxes_data = {}
-    for box in boxes_data["boxes"]:
-        box_id = box["Box_ID"]
-        box_name = box.get("Box_name", box_id)
-        processed_boxes_data[box_id] = box_name
+    for boxes_file in sorted(boxes_folder.glob("*.yaml")):
+        boxes_data = yaml.safe_load(boxes_file.read_text(encoding="utf-8")) or {}
+        boxes = boxes_data.get("boxes", []) if isinstance(boxes_data, dict) else boxes_data
+
+        if isinstance(boxes, dict):
+            boxes = [
+                {"Box_ID": box_id, **box}
+                for box_id, box in boxes.items()
+                if isinstance(box, dict)
+            ]
+
+        for box in boxes if isinstance(boxes, list) else []:
+            if not isinstance(box, dict):
+                continue
+            box_id = str(box.get("Box_ID") or "").strip()
+            if box_id:
+                box_name = str(box.get("Box_name") or "").strip()
+                processed_boxes_data[box_id] = box_name or box_id
 
     return processed_boxes_data
+
+def translate_box_ids(value: Any, boxes_dictionary: Dict[str, str]) -> Any:
+    """Replace stored Box_IDs (also inside lists) with their box names."""
+    if isinstance(value, list):
+        return [translate_box_ids(item, boxes_dictionary) for item in value]
+    if isinstance(value, str):
+        return boxes_dictionary.get(value.strip(), value)
+    return value
 
 # ─── YAML → DataFrame LOADER ─────────────────────────────────────────────────
 @st.cache_data(show_spinner=False)
@@ -888,8 +911,7 @@ else:
 
     if 'boxes_dictionary' not in st.session_state:
         # Load the boxes database
-        boxes_file = repo_path / "lab_database" / "boxes" / "boxes.yaml"
-        st.session_state.boxes_dictionary = load_boxes(boxes_file)
+        st.session_state.boxes_dictionary = load_boxes(repo_path / "lab_database" / "boxes")
     
     # Determine which config to use based on the current mobile_view_checkbox state
     cfg = MOBILE_CONFIG if st.session_state.mobile_view_checkbox else DESKTOP_CONFIG
@@ -933,9 +955,14 @@ else:
 
     df = load_dataset(ds, repo_path)
 
-    # Check if "location" is among the columns and translate it
-    if "location" in df.columns:
-        df["location"] = df["location"].apply(lambda loc: st.session_state.boxes_dictionary.get(loc, loc))
+    # Show box names instead of the stored Box_IDs. Experiment "location" is a
+    # folder path, not a box, so only lab-database resources are translated.
+    if ds not in ("experiments", "publications"):
+        for location_column in ("location", "storage.location"):
+            if location_column in df.columns:
+                df[location_column] = df[location_column].apply(
+                    lambda value: translate_box_ids(value, st.session_state.boxes_dictionary)
+                )
 
     with st.sidebar:
         st.markdown("## Options")  # Sidebar title
@@ -1153,6 +1180,8 @@ else:
             )
             if st.button("🔁 Reset / Load another"):
                 del st.session_state.repo_path
+                # Boxes belong to the loaded repository.
+                st.session_state.pop("boxes_dictionary", None)
                 # Reset mobile view checkbox state
                 st.session_state.mobile_view_checkbox = False
                 st.rerun()
