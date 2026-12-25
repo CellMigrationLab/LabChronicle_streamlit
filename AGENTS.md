@@ -5,7 +5,7 @@ The web app that shows and searches a LabChronicle database. It only reads. Star
 ## Where each fact lives
 
 - The policies of the database decide which fields exist. The app does not read them: `DESKTOP_CONFIG` in `app.py` is a second
-  list, and a field that is missing there is not shown.
+  list, and a field that is missing there is not shown. `temp_mobile_config` chooses the columns for a phone.
 - Whether to read the policies instead, or to stop the app, is [not decided](https://github.com/CellMigrationLab/LabChronicle_streamlit/issues/1).
   Ask before you build more on this list.
 - `src/streamlit_pandas.py` comes from another project. Keep the line that says so.
@@ -16,7 +16,7 @@ This repository is public. Never add a token, a password or a record of a real l
 
 - A visitor types the address of a database on GitHub and, if it is private, a token. The app copies the database to a
   temporary folder on the server. There is no stored token and no default database: keep it so.
-- Treat that copy, and every error text from Git, as secret: never log or show them.
+- Show records only to the visitor who loaded them, and never log them. Never log or show an error text from Git.
 - `st.cache_data` is shared by all visitors. The folder of the visitor must stay one of the arguments of `load_dataset`.
 - The checksum of an experiment and the serial numbers of a drive are left out on purpose.
 
