@@ -16,8 +16,7 @@ This repository is public. Never add a token, a password or a record of a real l
 
 - A visitor types the address of a database on GitHub and, if it is private, a token. The app copies the database to a
   temporary folder on the server. There is no stored token and no default database: keep it so.
-- Show records only to the visitor who loaded them, and never log them. Never log or show an error text from Git: it can hold
-  the token.
+- Show records only to the visitor who loaded them, and never log them. Never log or show an error text from Git.
 - `st.cache_data` is shared by all visitors. The folder of the visitor must stay one of the arguments of `load_dataset`.
 - The checksum of an experiment and the serial numbers of a drive are left out on purpose.
 
