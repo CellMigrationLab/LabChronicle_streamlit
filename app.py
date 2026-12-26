@@ -854,7 +854,8 @@ def clone_repo(repo_url: str, private: bool, token: str) -> Optional[Path]:
                 url = f"https://{token_safe}@{p.netloc}{p.path}"
             res = subprocess.run(["git","clone",url,str(path)], capture_output=True, text=True)
             if res.returncode:
-                st.error(f"Git clone failed: {res.stderr}")
+                # The error text of Git can hold the address with the token: do not show it.
+                st.error("The database could not be copied. Check the address and the token.")
                 return None
     return path
 
@@ -980,7 +981,7 @@ else:
         temp_df = df[relevant_columns].copy()
 
         # Load the filtering options and create the sidebar widget for filtering
-        ignore_columns = [e for e in IGNORE_FILTER_COLUMNS.get(ds, []) if e in cfg.get(ds, {}).keys()]
+        ignore_columns = [e for e in IGNORE_FILTER_COLUMNS.get(ds, []) if e in relevant_columns]
         create_data = cfg[ds]      
 
         # For experiments, remove the experiment_description column from display
