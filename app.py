@@ -254,6 +254,65 @@ DESKTOP_CONFIG = {
         "status.last_checked": "date",
         "notes": "-"
     },
+    "antibiotics": {
+        "antibiotic_name": "text",
+        "company": "multiselect",
+        "aliases": "text",
+        "catalog_id": "text",
+        "website": "-",
+        "cas": "text",
+        "solvent": "text",
+        "stock_concentration": "text",
+        "working_concentration": "text",
+        "location": "multiselect",
+        "storage": "text",
+        "light_sensitive": "multiselect",
+        "date": "date",
+        "status.tube": "multiselect",
+        "status.reorder": "multiselect",
+        "status.last_checked": "date",
+        "notes": "-"
+    },
+    "recombinant_proteins": {
+        "recombinant_protein_name": "text",
+        "molecular_mass_kDa": "number",
+        "tag": "text",
+        "company": "multiselect",
+        "aliases": "text",
+        "catalog_id": "text",
+        "website": "-",
+        "cas": "text",
+        "solvent": "text",
+        "stock_concentration": "text",
+        "working_concentration": "text",
+        "location": "multiselect",
+        "storage": "text",
+        "light_sensitive": "multiselect",
+        "date": "date",
+        "status.tube": "multiselect",
+        "status.reorder": "multiselect",
+        "status.last_checked": "date",
+        "notes": "-"
+    },
+    "coatings": {
+        "coating_name": "text",
+        "company": "multiselect",
+        "aliases": "text",
+        "catalog_id": "text",
+        "website": "-",
+        "cas": "text",
+        "solvent": "text",
+        "stock_concentration": "text",
+        "working_concentration": "text",
+        "location": "multiselect",
+        "storage": "text",
+        "light_sensitive": "multiselect",
+        "date": "date",
+        "status.tube": "multiselect",
+        "status.reorder": "multiselect",
+        "status.last_checked": "date",
+        "notes": "-"
+    },
     "sirnas": {
         "gene": "text",
         "sirna_name": "text",
@@ -300,6 +359,9 @@ IGNORE_FILTER_COLUMNS = {
     "plasmids": ["source_file", "website", "notes"],
     "dyes": ["source_file", "website", "notes"],
     "small_molecules": ["source_file", "website", "notes"],
+    "antibiotics": ["source_file", "website", "notes"],
+    "recombinant_proteins": ["source_file", "website", "notes"],
+    "coatings": ["source_file", "website", "notes"],
     "sirnas": ["source_file", "notes"],
     "experiments": ["lab_chronicle_version", "location", "experiment_description"],
     "publications": ["publication_id"]
@@ -312,6 +374,9 @@ temp_mobile_config = {
     "animal_models":   ["animal_model_name", "organism"],
     "dyes":            ["dye_name", "location"],
     "small_molecules":      ["compound", "location"],
+    "antibiotics":     ["antibiotic_name", "location"],
+    "recombinant_proteins": ["recombinant_protein_name", "location"],
+    "coatings":        ["coating_name", "location"],
     "sirnas":          ["sirna_name", "location"],
     "experiments": [
         "experiment_name",
@@ -340,6 +405,9 @@ PRETTY_DATABASES = {
     "animal_models": "Animal Models",
     "dyes": "Dyes",
     "small_molecules": "Small Molecules",
+    "antibiotics": "Antibiotics",
+    "recombinant_proteins": "Recombinant Proteins",
+    "coatings": "Coatings",
     "sirnas": "siRNAs",
     "experiments": "Experiments",
     "publications": "Publications"
@@ -378,6 +446,8 @@ def prettify_col(col: str) -> str:
         # Dye related
         # Small Molecule related
         "cas": "CAS Number",
+        # Recombinant protein related
+        "molecular_mass_kDa": "Molecular Mass (kDa)",
         # siRNA related
         "sirna_name": "siRNA Name",
         # Cell Line related
@@ -555,7 +625,7 @@ def load_dataset(dataset: str, database_root_path: Path) -> pd.DataFrame:
                 else:
                     if dataset=="cell_lines":
                         rec = flatten_cell_line(raw.copy(), file.name)
-                    elif dataset=="small_molecules":
+                    elif dataset in ("small_molecules", "antibiotics", "recombinant_proteins", "coatings"):
                         rec = flatten_small_molecule(raw.copy(), file.name)
                     records.append(rec)
     df = pd.DataFrame(records)
@@ -766,6 +836,7 @@ def flatten_dye(d, target, src):
     return d
 
 def flatten_small_molecule(d, src):
+    """Also used for the types with the same fields: antibiotics, recombinant proteins and coatings."""
     d["source_file"] = src
 
     aliases = d.get("aliases","")
